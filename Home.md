@@ -17,7 +17,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 개발 내용
 ===
 ## naver MAP 렌더링
-<img src = "https://user-images.githubusercontent.com/33346331/106712936-081ba600-663d-11eb-9d07-7345c158f805.png"/>
+<img src = "file:///C:/Users/tmdtj/Desktop/%EA%B5%AC%EC%A1%B0.PNG"/>
 
 > 화면 구성(activity_main.xml)
 
@@ -49,7 +49,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
             }
         mapFragment.getMapAsync(this)
      }
-<img src = "https://user-images.githubusercontent.com/33346331/106716983-6b5c0700-6642-11eb-841e-8fa2c99164be.png"/>
+![](https://blog.kakaocdn.net/dn/VWOWY/btqxldUoZPW/4gkpkf3ffGZGeNgmeI6tu0/img.png)
 
 > 렌더링 확인
 
