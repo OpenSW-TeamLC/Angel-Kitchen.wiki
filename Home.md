@@ -56,7 +56,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 ## naver MAP API를 활용하여 현재 위치 파악과 naver Directions 5 API를 활용한 도보 경로탐색 후 Naver MAP의 렌더링
 
-<img width="136" alt="naver directions5" src="https://user-images.githubusercontent.com/27857543/130309465-03046442-81f1-410f-9bd1-0e597b5d9823.PNG">
+![image](https://user-images.githubusercontent.com/27857543/130309606-0842aa2d-8344-46f2-bf75-98357a9e4e5d.png)
 
 > Directions 5 API 응답값(JSON)
 
