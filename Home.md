@@ -8,7 +8,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 - - -
 프로젝트 구조
 ===
-<img src = "https://user-images.githubusercontent.com/33346331/106587035-75bbc980-658c-11eb-8a2b-684cb33a8ec9.png"/>
+
 
 - naver MAP 렌더링, 무료급식소 위치 마커 렌더링
 - 경로검색 : 도보 naver diretions 5 API 검색, 대중교통 ODSay API 경로 검색 후 naver MAP API에 경로 렌더링
