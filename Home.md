@@ -41,6 +41,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
         app:menu="@menu/navi_menu" />
 
 > Fragment에 naver MAP 렌더링
+
      override fun onCreate(savedInstanceState: Bundle?) {
          val mapFragment = fm.findFragmentById(R.id.map) as MapFragment?
             ?: MapFragment.newInstance().also {
@@ -48,6 +49,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
             }
         mapFragment.getMapAsync(this)
      }
+
 ![](https://blog.kakaocdn.net/dn/VWOWY/btqxldUoZPW/4gkpkf3ffGZGeNgmeI6tu0/img.png)
 
 > 렌더링 확인
