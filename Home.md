@@ -8,16 +8,14 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 - - -
 프로젝트 구조
 ===
-
-
 - naver MAP 렌더링, 무료급식소 위치 마커 렌더링
 - 경로검색 : 도보 naver diretions 5 API 검색, 대중교통 ODSay API 경로 검색 후 naver MAP API에 경로 렌더링
+<img width="266" alt="구조" src="https://user-images.githubusercontent.com/27857543/130308593-b3581471-30bd-46a8-99f7-d5fd4aab6e02.PNG">
 
 - - -
 개발 내용
 ===
 ## naver MAP 렌더링
-<img src = "https://lh3.googleusercontent.com/TloOxKkChoAWlog5k8lwMx1BUQXDTDU4HfCicdgXY9nJpdSrQUxRpmV2nxfs9iLra1Zy7g=s148"/>
 
 > 화면 구성(activity_main.xml)
 
@@ -41,6 +39,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:menu="@menu/navi_menu" />
+
 > Fragment에 naver MAP 렌더링
      override fun onCreate(savedInstanceState: Bundle?) {
          val mapFragment = fm.findFragmentById(R.id.map) as MapFragment?
