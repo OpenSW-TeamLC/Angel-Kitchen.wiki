@@ -56,8 +56,6 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 ## naver MAP API를 활용하여 현재 위치 파악과 naver Directions 5 API를 활용한 도보 경로탐색 후 Naver MAP의 렌더링
 
-![image](https://user-images.githubusercontent.com/27857543/130309606-0842aa2d-8344-46f2-bf75-98357a9e4e5d.png)
-
 > Directions 5 API 응답값(JSON)
 
     {
@@ -179,7 +177,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 }
 
 
-> 현재 위치 추척 및 Directions 5 API 활용 
+> Directions 5 API 활용 
 
     this.naverMap = naverMap
     naverMap.locationSource = locationSource
@@ -223,11 +221,10 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
         })
     }
 
-<img src = "https://user-images.githubusercontent.com/33346331/106864099-c6f2c700-670c-11eb-9350-1f889f0504fc.png"/>
-
+![image](https://user-images.githubusercontent.com/27857543/130309606-0842aa2d-8344-46f2-bf75-98357a9e4e5d.png)
 
 ## ODSay API를 활용하여 대중 교통 경로탐색 후 Naver MAP의 렌더링
-<img src = "https://user-images.githubusercontent.com/33346331/107037406-604dd600-67fe-11eb-99c0-956595dcef9c.png"/>
+
 > ODSay 응답값(JSON)
     {
 	"result": {
@@ -336,7 +333,9 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 			},
             ....
     }
-> 현재 위치 추척 및 ODSay API 활용 
+
+> ODSay API 활용 
+
     this.naverMap = naverMap
     naverMap.locationSource = locationSource
     naverMap.locationTrackingMode = LocationTrackingMode.Follow
@@ -375,8 +374,10 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
             }
         )
     }
+
+![image](https://user-images.githubusercontent.com/27857543/130311788-cce4a6ae-df0c-4b53-972f-648db3a89048.png)
+
 ### 3. 결과
-<img src = "https://user-images.githubusercontent.com/33346331/107042077-aa39ba80-6804-11eb-8d9a-f10777c563cc.png"/>
 
 > 현재 위치에서의 및 경로 탐색 결과 화면 
 
