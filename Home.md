@@ -50,11 +50,11 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
         mapFragment.getMapAsync(this)
      }
 
-![](https://blog.kakaocdn.net/dn/VWOWY/btqxldUoZPW/4gkpkf3ffGZGeNgmeI6tu0/img.png)
-
 > 렌더링 확인
 
-## naver MAP API를 활용하여 현재 위치 파악과 naver Directions 5 API를 활용한 도보 경로탐색 후 Naver MAP의 렌더링
+![](https://blog.kakaocdn.net/dn/VWOWY/btqxldUoZPW/4gkpkf3ffGZGeNgmeI6tu0/img.png)
+
+## naver Directions 5 API를 활용한 도보 경로탐색 후 Naver MAP의 렌더링
 
 > Directions 5 API 응답값(JSON)
 
@@ -179,10 +179,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 > Directions 5 API 활용 
 
-    this.naverMap = naverMap
-    naverMap.locationSource = locationSource
-    naverMap.locationTrackingMode = LocationTrackingMode.Follow
-    naverMap.addOnLocationChangeListener { location ->
+    if(isFirstLocation){
     val APIKEY_ID = "{naver API ID 값}"
     val APIKEY = "{naver API KEY 값}"
     val retrofit = Retrofit.Builder().baseUrl("https://naveropenapi.apigw.ntruss.com/map-direction/").
@@ -190,7 +187,7 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
                 build()
     val api = retrofit.create(NaverAPI::class.java)
     //길찾기 API 호출
-    val callgetPath = api.getPath(APIKEY_ID, APIKEY,"${location.longitude},${location.latitude}", "126.97822,37.55855")
+    val callgetPath = api.getPath(APIKEY_ID, APIKEY,"127.1058342,37.359708", "126.97822,37.55855")
     callgetPath.enqueue(object : Callback<ResultPath> {
         override fun onResponse(
             call: Call<ResultPath>,
@@ -336,15 +333,11 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 > ODSay API 활용 
 
-    this.naverMap = naverMap
-    naverMap.locationSource = locationSource
-    naverMap.locationTrackingMode = LocationTrackingMode.Follow
-    naverMap.addOnLocationChangeListener { location ->
         if (isFirstLocation) {
                 odsayService = ODsayService.init(this, "{api KEY}")
                 odsayService?.setReadTimeout(3000)
                 odsayService?.setConnectionTimeout(3000)
-                odsayService?.requestSearchPubTransPath("${location.longitude}","${location.latitude}","127.126936754911","37.5004198786564","0","0","0",object : OnResultCallbackListener {
+                odsayService?.requestSearchPubTransPath("126.926493082645","37.6134436427887","127.126936754911","37.5004198786564","0","0","0",object : OnResultCallbackListener {
                     override fun onSuccess(oDsayData: ODsayData, api: API) {
                         jsonObject = oDsayData.json.getJSONObject("result")
                         val odsay_path = PathOverlay()
@@ -377,15 +370,34 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 ![image](https://user-images.githubusercontent.com/27857543/130311788-cce4a6ae-df0c-4b53-972f-648db3a89048.png)
 
+## naver Map API 위치 추적
+
+> naver Map API 위치 추적 활용
+
+        naverMap.locationSource = locationSource
+        naverMap.locationTrackingMode = LocationTrackingMode.Follow
+        naverMap.addOnLocationChangeListener { location ->
+           Toast.makeText(this, "${location.latitude}, ${location.longitude}",
+             Toast.LENGTH_SHORT).show()
+        }
+
+
 ### 3. 결과
 
 > 현재 위치에서의 및 경로 탐색 결과 화면 
 
 
-> 첫 현재 위치에서의 경로 탐색 후 더 이상의 경로탐색을 허용하지 않도록 처리하였다.
+> 첫 현재 위치에서의 경로 탐색 후 더 이상의 경로탐색을 허용하지 않도록 if문 처리를 하였다.
 - - -
 TMI
 ===
 
 ## 경로 탐색 API들의 횟수제한
-<img src = "https://user-images.githubusercontent.com/33346331/106585885-288b2800-658b-11eb-9080-218d27dd2654.png"/>
+
+> naver Directions 5 API 제한
+
+<img width="755" alt="naver 제한" src="https://user-images.githubusercontent.com/27857543/130312147-c992bd56-a6f4-483c-8c42-e382d2f14132.PNG">
+
+> ODsay API 제한
+
+<img width="301" alt="ODsay 제한" src="https://user-images.githubusercontent.com/27857543/130312166-b3e5fab3-349c-43af-b6e5-d1e38f20320a.PNG">
