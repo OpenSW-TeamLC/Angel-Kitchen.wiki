@@ -19,37 +19,39 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
 > 화면 구성(activity_main.xml)
 
-    <FrameLayout
-        android:id="@+id/map"
-        android:name="com.naver.maps.map.MapFragment"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="6.5"
-        android:layout_marginBottom="10dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+```xml
+<FrameLayout
+    android:id="@+id/map"
+    android:name="com.naver.maps.map.MapFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_weight="6.5"
+    android:layout_marginBottom="10dp"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_navigation"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:background="#fff"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:menu="@menu/navi_menu" />
+<com.google.android.material.bottomnavigation.BottomNavigationView
+    android:id="@+id/bottom_navigation"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_centerHorizontal="true"
+    android:background="#fff"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:menu="@menu/navi_menu" />
+```
 
 > Fragment에 naver MAP 렌더링
-
-     override fun onCreate(savedInstanceState: Bundle?) {
-         val mapFragment = fm.findFragmentById(R.id.map) as MapFragment?
-            ?: MapFragment.newInstance().also {
-                fm.beginTransaction().add(R.id.map, it).commit()
-            }
-        mapFragment.getMapAsync(this)
-     }
-
+```kotlin
+override fun onCreate(savedInstanceState: Bundle?) {
+    val mapFragment = fm.findFragmentById(R.id.map) as MapFragment?
+    ?: MapFragment.newInstance().also {
+           fm.beginTransaction().add(R.id.map, it).commit()
+    }
+    mapFragment.getMapAsync(this)
+}
+```
 > 렌더링 확인
 
 ![](https://blog.kakaocdn.net/dn/VWOWY/btqxldUoZPW/4gkpkf3ffGZGeNgmeI6tu0/img.png)
@@ -57,8 +59,8 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 ## naver Directions 5 API를 활용한 도보 경로탐색 후 Naver MAP의 렌더링
 
 > Directions 5 API 응답값(JSON)
-
-    {
+```json
+{
     "code": 0,
     "message": "길찾기를 성공하였습니다.",
     "currentDateTime": "2021-08-20T14:45:34",
@@ -175,10 +177,10 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
         ]
     }
 }
-
+```
 
 > Directions 5 API 활용 
-
+```kotlin
     if(isFirstLocation){
     val APIKEY_ID = "{naver API ID 값}"
     val APIKEY = "{naver API KEY 값}"
@@ -217,13 +219,15 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 
         })
     }
+```
 
 ![image](https://user-images.githubusercontent.com/27857543/130309606-0842aa2d-8344-46f2-bf75-98357a9e4e5d.png)
 
 ## ODSay API를 활용하여 대중 교통 경로탐색 후 Naver MAP의 렌더링
 
 > ODSay 응답값(JSON)
-    {
+```json
+{
 	"result": {
 		"searchType": 0,
 		"outTrafficCheck": 0,
@@ -330,9 +334,10 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
 			},
             ....
     }
+```
 
 > ODSay API 활용 
-
+```kotlin
         if (isFirstLocation) {
                 odsayService = ODsayService.init(this, "{api KEY}")
                 odsayService?.setReadTimeout(3000)
@@ -367,21 +372,20 @@ ODsay API를 활용하여 및 급식소까지의 대중교통경로를 파악하
             }
         )
     }
-
+```
 ![image](https://user-images.githubusercontent.com/27857543/130311788-cce4a6ae-df0c-4b53-972f-648db3a89048.png)
 
 ## naver Map API 위치 추적
 
 > naver Map API 위치 추적 활용
-
+```kotlin
         naverMap.locationSource = locationSource
         naverMap.locationTrackingMode = LocationTrackingMode.Follow
         naverMap.addOnLocationChangeListener { location ->
            Toast.makeText(this, "${location.latitude}, ${location.longitude}",
              Toast.LENGTH_SHORT).show()
         }
-
-
+```
 ### 3. 결과
 
 > 현재 위치에서의 및 경로 탐색 결과 화면 
