@@ -15,6 +15,80 @@ MVVM 디자인 패턴을 따르며, ViewModel 객체 초기화는 Delegation 패
 ### 2. 움직이는 사진은 Lottie 사용
 Lottie를 사용하여 사진이 움직이는 애니메이션을 추가하였다. 사실 공식 애니메이션 배포 사이트에선 우리가 추구하는 방향의 애니메이션이 많지 않아 선정에 어려움이 많았지만, 그렇다고 AE를 직접 구매할 여유도 없었기 때문에 그나마 천사식당 앱을 잘 표현할 수 있는 애니메이션을 선정하여 추가했다. 
 
+## 기본 프로젝트 셋팅
+### 1. DI
+DI는 Dagger-Hilt를 사용했다. Repository 객체 생성 및 네트워크, DB를 참조할 때 사용하였다.
+```kotlin
+    // RetrofitModule.kt 중 일부
+    @Qualifier
+    @Retention(AnnotationRetention.BINARY)
+    annotation class GetResultPathType
+
+    @Singleton
+    @Provides
+    @AngelGetDataType
+    fun provideGetRetroServiceInterfaceAngelThreeData(
+        @AngelGetDataType retrofit: Retrofit
+    ): AngelServiceInstance =
+        retrofit.create(AngelServiceInstance::class.java)
+
+    @Singleton
+    @Provides
+    @AngelGetDataType
+    fun provideGetRetroInstanceAngelThreeData(): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(baseAngelURL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+```
+### 2. Binding Activity, Fragment, Dialog Fragment
+Kotlin Extension이 Deprecated된 이후, ViewBinding이 새롭게 등장하였다. Boiler Plate 코드를 줄이기 위해 다음과 같이 커스텀 클래스를 생성했다.
+```kotlin
+abstract class BindingFragment<T : ViewDataBinding>(
+    @LayoutRes private val layoutRes: Int
+) : Fragment() {
+    private var _binding: T? = null
+    protected val binding: T
+        get() = requireNotNull(_binding)
+
+    abstract fun initView()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        _binding = DataBindingUtil.inflate(inflater, layoutRes, container, false)
+        binding.lifecycleOwner = viewLifecycleOwner
+
+        initView()
+
+        return binding.root
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
+    }
+}
+```
+### 3. Extension
+해상도에 맞는 Dialog를 출력하기 위한 PixelUtils, 간단한 값을 저장하기 위한 PreferenceUtil 등을 생성했다.
+```kotlin
+class PreferenceUtil @Inject constructor(
+    application: Application
+) {
+    private val prefs: SharedPreferences =
+        application.getSharedPreferences("prefs_name", Application.MODE_PRIVATE)
+
+    fun getString(key: String, defaultValue: String) =
+        prefs.getString(key, defaultValue).toString()
+
+    fun setString(key: String, str: String) {
+        prefs.edit().putString(key, str).apply()
+    }
+}
+```
 ## 메인화면
 ### 1. Naver Map API 연동
 메인 화면엔 Naver Map API를 사용하여 지도 화면을 띄웠다. 사용자 위치 중심 반경 3km 이내에 존재하는 무료 급식소를 출력하기 위해서이다. Naver Map같은 경우는 다른 activity 및 fragment에서도 출력이 필요하기 때문에 확장 함수로 처리하였다.  
@@ -144,4 +218,105 @@ Chip은 사용자에게 무엇을 검색할지 추천해주는 기능이다. 아
             }
         })
     }
+```
+### 4. 검색 결과 화면
+사용자가 검색한 단어를 서버에 보내서 그에 해당하는 급식소들의 위치를 받고, Naver Map에 마커로 출력했다. 하단에 Carousel RecyclerView를 추가하고, 리스트를 넘길 때마다 해당 급식소의 위치로 이동하고, 리스트를 터치하면 해당 급식소의 상세정보 Fragment가 출력된다.
+```kotlin
+// 마커 추가 및 카메라 이동 코드 일부
+searchResultViewModel.getSearchData.observe(this, {
+            for (i in it.items.indices) {
+val marker = Marker()
+                marker.position = LatLng(
+                    it.items[i].latitude,
+                    it.items[i].longitude
+                )
+                marker.map = naverMap
+            }
+            naverMap.moveCamera(
+                CameraUpdate.toCameraPosition(
+                    CameraPosition(
+                        LatLng(
+                            it.items[0].latitude,
+                            it.items[0].longitude
+                        ), 13.0
+                    )
+                )
+            )
+```
+
+### 5. 상세 정보 화면
+사용자가 선택한 급식소의 상세 정보가 출력되고, 즐겨찾기 및 길 찾기 기능이 추가되어 있다. 
+```kotlin
+       // 즐겨찾기 기증 중 일부로, DB에 저장하는 부분이다.
+        binding.ivBookmark.setOnClickListener {
+            when (it.tag) {
+                "none" -> {
+                    searchResultViewModel.searchResultPlace.value!!.like = true
+                    bottomSheetFragmentViewModel.insertBookmark(searchResultViewModel.searchResultPlace.value!!)
+                    binding.ivBookmark.setImageResource(R.drawable.ic_star_fill)
+                    binding.ivBookmark.tag = "set"
+                    Snackbar.make(binding.mainContainer, "저장되었습니다", LENGTH_SHORT).show()
+                }
+```
+```kotlin
+       // 길 찾기 버튼을 누르면 DirectionAttachActivity로 이동한다.
+        binding.btnFind.setOnClickListener {
+            val intent = Intent(activity, DirectionAttachActivity::class.java)
+            intent.putExtra("share_address", binding.tvAddress.text.toString())
+            startActivity(intent)
+        }
+```
+### 6. 길 찾기 화면
+사용자가 입력 혹은 급식소 찾기 화면에서 찾은 무료 급식소의 위치를 사용자 위치에서부터 경로를 찾아주는 화면이다. 경로찾는 기능은 Naver Direction 5를 사용했다.
+```kotlin
+locationCallback = object : LocationCallback() {
+            override fun onLocationResult(location: LocationResult) {
+                super.onLocationResult(location)
+                currentLocation = location.lastLocation
+                val lat = currentLocation.latitude
+                val lng = currentLocation.longitude
+                currentLocationLatLng = "$lng,$lat"
+                viewModel.getReverseGeoApi(
+                    "apiKeyId",
+                    "apiKey",
+                    currentLocationLatLng
+                )
+            }
+        }
+```
+
+### 7. 즐겨찾기
+사용자가 급식소 검색 화면에서 추가한 무료 급식소를 나타내는 곳이다. Room DB를 사용하여 사용자에게 출력시켰다. 또한, 사용자가 최근에 추가한 항목을 기준으로 상단에 추가시켰다. 그리고 왼쪽으로 슬라이드하면 즐겨찾기 항목이 삭제될 수 있도록 구현했다.
+```kotlin
+        // 즐겨찾기 추가
+        viewModel.getAllData().observe(this, {
+            bookmarkAdapter.setData(it)
+        })
+```
+```kotlin
+        // 왼쪽으로 슬라이드 시 리스트 항목 삭제
+        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean = true
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                viewModel.deleteBookmark(viewModel.getAllData().value!![viewHolder.adapterPosition].number)
+                Snackbar.make(binding.container, "삭제되었습니다.", LENGTH_SHORT).show()
+            }
+        }).apply {
+            attachToRecyclerView(binding.rvBookmark)
+        }
+    }
+```
+### 8. 설정화면
+설정화면에 어떤 항목을 추가해야 할지 의논중이라 현재는 사용한 OpenSource만을 출력했다.
+```kotlin
+val notices = listOf(
+            Notice("Logger", ApacheLicense20, "https://github.com/JakeWharton/timber", Copyright("Wharton", 2013)),
+            Notice("android-stepper", ApacheLicense20, "https://github.com/acefalobi/android-stepper", Copyright("Ayomide Falobi", 2020)),
+            Notice("TedPermission", ApacheLicense20, "https://github.com/ParkSangGwon/TedPermission", Copyright("Ted Park", 2021)),
+            // 생략...
 ```
