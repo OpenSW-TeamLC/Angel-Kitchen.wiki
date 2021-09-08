@@ -80,3 +80,68 @@ viewModel.angelThreeDataList.observe(this, {
             }
         })
 ```
+## 검색화면
+### 1. 검색 창
+검색 창은 Material Design을 참고하였다.
+```xml
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tf_layout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="급식소 입력"
+            app:endIconMode="clear_text"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:startIconDrawable="@drawable/ic_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/tf_et"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLines="1"
+                android:imeOptions="actionSearch|flagNoExtractUi"/>
+            <requestFocus />
+        </com.google.android.material.textfield.TextInputLayout>
+```
+### 2. Chip
+Chip은 사용자에게 무엇을 검색할지 추천해주는 기능이다. 아직 이 기능은 완전하지 않으며, 추후 업데이트로 추가할 예정이다.
+```xml 
+<com.google.android.material.chip.ChipGroup
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="12dp"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="급식소" />
+<!--생략...-->
+```
+### 3. 검색 리스트
+검색 리스트는 사용자가 검색한 내용을 DB에 저장하여 앱을 재시작하여도 남아있도록 구현했다. 또한, 최근 검색어를 가장 최상단에 보이도록 설계했다. 또한, 사용자가 실시간으로 입력할 때 마다 검색 리스트가 사용자 입력 값 기준으로 실시간으로 바뀌도록 구현했다.
+```kotlin
+    // 내림차순 저장
+    @Query("SELECT * FROM frag_search ORDER BY id DESC")
+    fun getAllData(): Flow<List<SearchFragmentEntity>>
+```
+```kotlin
+    // 사용자 입력 값 기준 내용을 반환하는 메서드
+    @Query("SELECT * FROM frag_search WHERE word LIKE :searchQuery")
+    fun searchDatabase(searchQuery: String): Flow<List<SearchFragmentEntity>>
+
+    // TextWatcher Listener에서 입력된 텍스트가 달라질 때 마다 해당 메서드 호출 및 DB 참조하여 리스트 출력해주는 메서드
+    private fun searchDatabase(query: String) {
+        val searchQuery = "%$query%"
+        viewModel.searchDatabase(searchQuery).observe(this, { list ->
+            list.let { it ->
+                recordAdapter.setData(it.distinctBy {
+                    it.preSearchWord
+                })
+            }
+        })
+    }
+```
