@@ -1,1 +1,6 @@
-Front 개발 과정
+# 프로젝트 개요
+천사식당 앱의 전반적인 부분 개발  
+MVVM 디자인 패턴을 따르며, ViewModel 객체 초기화는 Delegation 패턴, 네트워크 및 로컬 DB 참조는 Repository 패턴을 사용하였다.  
+그 외 재사용성이 많은 코드는 확장 함수를 사용하여 Boiler Plate 코드를 줄였다.
+
+# 프로젝트 구조
