@@ -4,6 +4,7 @@ MVVM 디자인 패턴을 따르며, ViewModel 객체 초기화는 Delegation 패
 그 외 재사용성이 많은 코드는 확장 함수를 사용하여 Boiler Plate 코드를 줄였다.
 
 # 프로젝트 구조
+![1차 개발보고서 frontend](https://user-images.githubusercontent.com/28133324/132522381-669967df-1e28-410c-a34b-bf6f846adfeb.png)
 ![struct](https://user-images.githubusercontent.com/28133324/132511814-cbd41343-db85-414b-a5f3-63dee0f26c9d.PNG)
 중복 구조를 제거할 필요가 있어 보인다.
 
@@ -219,7 +220,7 @@ Chip은 사용자에게 무엇을 검색할지 추천해주는 기능이다. 아
         })
     }
 ```
-### 4. 검색 결과 화면
+## 검색 결과 화면
 사용자가 검색한 단어를 서버에 보내서 그에 해당하는 급식소들의 위치를 받고, Naver Map에 마커로 출력했다. 하단에 Carousel RecyclerView를 추가하고, 리스트를 넘길 때마다 해당 급식소의 위치로 이동하고, 리스트를 터치하면 해당 급식소의 상세정보 Fragment가 출력된다.
 ```kotlin
 // 마커 추가 및 카메라 이동 코드 일부
@@ -244,7 +245,7 @@ val marker = Marker()
             )
 ```
 
-### 5. 상세 정보 화면
+## 상세 정보 화면
 사용자가 선택한 급식소의 상세 정보가 출력되고, 즐겨찾기 및 길 찾기 기능이 추가되어 있다. 
 ```kotlin
        // 즐겨찾기 기증 중 일부로, DB에 저장하는 부분이다.
@@ -266,7 +267,7 @@ val marker = Marker()
             startActivity(intent)
         }
 ```
-### 6. 길 찾기 화면
+## 길 찾기 화면
 사용자가 입력 혹은 급식소 찾기 화면에서 찾은 무료 급식소의 위치를 사용자 위치에서부터 경로를 찾아주는 화면이다. 경로찾는 기능은 Naver Direction 5를 사용했다.
 ```kotlin
 locationCallback = object : LocationCallback() {
@@ -285,7 +286,7 @@ locationCallback = object : LocationCallback() {
         }
 ```
 
-### 7. 즐겨찾기
+## 즐겨찾기
 사용자가 급식소 검색 화면에서 추가한 무료 급식소를 나타내는 곳이다. Room DB를 사용하여 사용자에게 출력시켰다. 또한, 사용자가 최근에 추가한 항목을 기준으로 상단에 추가시켰다. 그리고 왼쪽으로 슬라이드하면 즐겨찾기 항목이 삭제될 수 있도록 구현했다.
 ```kotlin
         // 즐겨찾기 추가
@@ -311,7 +312,7 @@ locationCallback = object : LocationCallback() {
         }
     }
 ```
-### 8. 설정화면
+## 설정화면
 설정화면에 어떤 항목을 추가해야 할지 의논중이라 현재는 사용한 OpenSource만을 출력했다.
 ```kotlin
 val notices = listOf(
@@ -320,3 +321,7 @@ val notices = listOf(
             Notice("TedPermission", ApacheLicense20, "https://github.com/ParkSangGwon/TedPermission", Copyright("Ted Park", 2021)),
             // 생략...
 ```
+## 기타
+### 1. Glide vs Coil
+ 요즘 많이 사용하는 이미지 라이브러리는 Glide이다. 다른 라이브러리들 중 상당히 가볍고, 사용하기도 편해서 많이 사용하고 있다. 그러나 최근에 출시된 Coil 라이브러리가 떠오르고 있다. Coil은 코루틴을 사용한 라이브러리로, 상당히 빠르고 가볍다. 고화질 이미지 처리에서도 코루틴을 사용했기 때문에 메모리를 더욱 적게 사용하는 모습을 볼 수 있다. 물론 최근 출시된 만큼 안전성이 많이 떨어지지만, Glide보다 사용하기 쉽고, Kotlin 친화적이라 이번 프로젝트에선 Coil을 사용했다.  
+[[관련자료]](https://jizard.tistory.com/224)
