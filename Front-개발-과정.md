@@ -111,7 +111,7 @@ fun Fragment.setNaverMapRender(
 ### 2. 마커 출력
 사용자 위치 기준 반경 3km 이내에 있는 무료 급식소 위치를 마커를 사용하여 출력했다. 3km 내에 존재하는 무료 급식소의 위치는 서버를 통해 가져왔다. 또한, 서버에 무리를 주지 않기 위해 Naver Map 지도 이동이 완전히 끝나면 출력하도록 설정했다.
 ```kotlin
-// 카메라 이동이 끝나면 서버에 급식소 위치 요청
+// 카메라 이동(제스처 이벤트)이 끝나면 서버에 급식소 위치 요청
 naverMap.addOnCameraIdleListener {
     viewModel.getThreeData(
         AngelScanKitchenPostData(
@@ -122,8 +122,8 @@ naverMap.addOnCameraIdleListener {
      )
 }
 
-// 서버에서 받아온 마커 출력
-viewModel.angelThreeDataList.observe(this, {
+    // 서버에서 받아온 마커 출력
+    viewModel.angelThreeDataList.observe(this, {
             naverMap.locationTrackingMode = LocationTrackingMode.NoFollow
             for (markerIndex in it.items.indices) {
                 val marker = Marker()
@@ -141,6 +141,8 @@ viewModel.angelThreeDataList.observe(this, {
             }
             Timber.d("---------------------------------")
             for (markerPosition in markerList) {
+                // 현재 스크린에 보이는 카메라 위도 경도 좌표에서
+                // 3km 범위 내에 마커가 존재하는지 확인
                 if (withinSightMarker(
                         LatLng(
                             currentCameraPosition.target.latitude,
@@ -154,6 +156,19 @@ viewModel.angelThreeDataList.observe(this, {
                 }
             }
         })
+
+
+    private val REFERANCE_LAT_X3 = 3 / 109.958489129649955    //마커 가시 반경 설정(현재 3km)
+    private val REFERANCE_LNG_X3 = 3 / 88.74                  //마커 가시 반경 설정(현재 3km)
+
+    // 마커를 현재 카메러 위치 기준 3km 내에 마커가 있는지 확인하는 메서드
+    private fun withinSightMarker(currentPosition: LatLng, markerPosition: LatLng): Boolean {
+        val withinSightMarkerLat =
+            abs(currentPosition.latitude - markerPosition.latitude) <= REFERANCE_LAT_X3
+        val withinSightMarkerLng =
+            abs(currentPosition.longitude - markerPosition.longitude) <= REFERANCE_LNG_X3
+        return withinSightMarkerLat && withinSightMarkerLng
+    }
 ```
 ## 검색화면
 ### 1. 검색 창
