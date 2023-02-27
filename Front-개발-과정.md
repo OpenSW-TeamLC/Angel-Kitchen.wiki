@@ -21,9 +21,11 @@ Lottie를 사용하여 사진이 움직이는 애니메이션을 추가하였다
 DI는 Dagger-Hilt를 사용했다. Repository 객체 생성 및 네트워크, DB를 참조할 때 사용하였다.
 ```kotlin
     // RetrofitModule.kt 중 일부
+    // 동일 Retrofit 객체를 여러 개 반환하므로
+    // @Qualifier를 사용하여 네이밍을 해야 한다.
     @Qualifier
     @Retention(AnnotationRetention.BINARY)
-    annotation class GetResultPathType
+    annotation class AngelGetDataType
 
     @Singleton
     @Provides
